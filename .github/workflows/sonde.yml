@@ -1,0 +1,9 @@
+name: Sonde
+on: { push: { branches: [sonde] } }
+jobs:
+  sonde:
+    strategy: { fail-fast: false, matrix: { m: [macos-26, macos-latest] } }
+    runs-on: ${{ matrix.m }}
+    timeout-minutes: 3
+    steps:
+      - run: ls -d /Applications/Xcode*.app; sw_vers
