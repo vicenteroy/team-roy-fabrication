@@ -1,21 +1,20 @@
 name: Fabrication
 on:
   push:
-    branches: [essais, archive]
+    branches: [essais, essais27, archive]
 permissions:
   contents: read
 jobs:
   essais:
-    if: github.ref_name == 'essais'
-    runs-on: macos-latest
+    if: github.ref_name == 'essais27'
+    runs-on: xcode-27
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - name: Xcode 26.6, iOS 26 (les Mac d'Xcode 27 sont saturés) ; les deux lignes propres à iOS 27 sont mises de côté
+      - name: Xcode 27.1 ou après
         run: |
-          sudo xcode-select -s /Applications/Xcode_26.6.app && xcodebuild -version
-          sed -i '' -E 's/if #available\(iOS 27\.0, \*\) \{ return \[\.systemLarge, \.systemExtraLargePortrait\] \}//; s/if #available\(iOS 27\.0, \*\) \{ return self == \.systemExtraLargePortrait \}; //' interne/Commun/Vues.swift
-          ! grep -n "systemExtraLargePortrait" interne/Commun/Vues.swift
+          XC=$(ls -d /Applications/Xcode_27.[1-9]*.app 2>/dev/null | sort -V | tail -1); [ -n "$XC" ] || { echo "Aucun Xcode 27.1"; exit 1; }
+          sudo xcode-select -s "$XC" && xcodebuild -version
           SIM=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for rt in sorted(d, reverse=True) if 'iOS' in rt for x in d[rt] if x['name'].startswith('iPhone 1') and 'Pro' not in x['name']))")
           echo "SIM=$SIM" >> "$GITHUB_ENV"; mkdir -p rendu
       - name: Compile
