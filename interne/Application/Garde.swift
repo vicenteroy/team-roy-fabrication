@@ -61,7 +61,7 @@ final class Garde: NSObject, WKUIDelegate, WKNavigationDelegate, WKDownloadDeleg
         fin(r.canShowMIMEType && !piece ? .allow : .download)
     }
     @objc(webView:didFinishNavigation:)
-    func webView(_ w: WKWebView, didFinish n: WKNavigation!) { if w === coquille?.page { coquille?.pageChargee() } else { fenetre(w)?.nommer() } }
+    func webView(_ w: WKWebView, didFinish n: WKNavigation!) { if w === coquille?.page { coquille?.pageChargee() } }
     @objc(webView:didFailProvisionalNavigation:withError:)
     func webView(_ w: WKWebView, didFailProvisionalNavigation n: WKNavigation!, withError e: Error) {
         if w === coquille?.page, (e as NSError).domain == NSURLErrorDomain, (e as NSError).code != NSURLErrorCancelled { coquille?.pageAbsente() }
