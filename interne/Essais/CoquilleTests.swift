@@ -40,7 +40,7 @@ import QuickLook
         XCTAssertEqual(e, "https://app.roy-habitat.fr/sw.js")
     }
     func test3Questions() async throws {
-        c.page.evaluateJavaScript("setTimeout(() => { window.__q = confirm('Supprimer ?'); }, 50)")
+        c.page.evaluateJavaScript("setTimeout(() => { window.__q = confirm('Supprimer ?'); }, 50)", completionHandler: nil)
         try await attendre("la question ne s'affiche pas") { (self.c.presentedViewController as? UIAlertController)?.message == "Supprimer ?" }
         let a = try XCTUnwrap(c.presentedViewController as? UIAlertController)
         XCTAssertEqual(a.actions.map(\.title), ["Annuler", "OK"])
@@ -51,13 +51,13 @@ import QuickLook
         XCTAssertEqual(q, true, "« OK » n'est pas arrivé à la page")
     }
     func test4Fenetres() async throws {
-        c.page.evaluateJavaScript("window.open(URL.createObjectURL(new Blob(['<title>Fiche</title><h1>Fiche</h1><button onclick=\"window.close()\">Fermer</button>'], { type: 'text/html' })), '_blank'); 0")
+        c.page.evaluateJavaScript("window.open(URL.createObjectURL(new Blob(['<title>Fiche</title><h1>Fiche</h1><button onclick=\"window.close()\">Fermer</button>'], { type: 'text/html' })), '_blank'); 0", completionHandler: nil)
         try await attendre("la fenêtre ne s'ouvre pas") { self.c.fenetre?.sorte == "text/html" && self.c.fenetre?.navigationItem.title == "Fiche" }
         image("fenetre")
-        c.fenetre?.page.evaluateJavaScript("window.close()")
+        c.fenetre?.page.evaluateJavaScript("window.close()", completionHandler: nil)
         try await attendre("window.close() ne ferme pas la fenêtre") { self.c.presentedViewController == nil }
         let pdf = UIGraphicsPDFRenderer(bounds: CGRect(x: 0, y: 0, width: 595, height: 842)).pdfData { $0.beginPage(); ("Essai" as NSString).draw(at: CGPoint(x: 60, y: 60)) }.base64EncodedString()
-        c.page.evaluateJavaScript("{ const w = window.open('', '_blank'); w.document.title = 'Devis'; w.document.body.innerHTML = '<p>Préparation…</p>'; const b = Uint8Array.from(atob('\(pdf)'), x => x.charCodeAt(0)); setTimeout(() => { w.location.href = URL.createObjectURL(new Blob([b], { type: 'application/pdf' })); }, 400); } 0")
+        c.page.evaluateJavaScript("{ const w = window.open('', '_blank'); w.document.title = 'Devis'; w.document.body.innerHTML = '<p>Préparation…</p>'; const b = Uint8Array.from(atob('\(pdf)'), x => x.charCodeAt(0)); setTimeout(() => { w.location.href = URL.createObjectURL(new Blob([b], { type: 'application/pdf' })); }, 400); } 0", completionHandler: nil)
         try await attendre("le PDF ne s'affiche pas") { self.c.fenetre?.sorte == "application/pdf" }
         try await Task.sleep(nanoseconds: 1_500_000_000)
         image("pdf")
@@ -68,7 +68,7 @@ import QuickLook
         try await attendre("la fenêtre ne se ferme pas") { self.c.presentedViewController == nil }
     }
     func test5Fichiers() async throws {
-        c.page.evaluateJavaScript("{ const a = document.createElement('a'), u = URL.createObjectURL(new Blob(['nom;ville'], { type: 'text/csv' })); a.href = u; a.download = 'clients.csv'; a.click(); URL.revokeObjectURL(u); } 0")
+        c.page.evaluateJavaScript("{ const a = document.createElement('a'), u = URL.createObjectURL(new Blob(['nom;ville'], { type: 'text/csv' })); a.href = u; a.download = 'clients.csv'; a.click(); URL.revokeObjectURL(u); } 0", completionHandler: nil)
         try await attendre("le fichier ne se montre pas") { self.c.presentedViewController is QLPreviewController || self.c.presentedViewController is UIActivityViewController }
         image("fichier")
         c.dismiss(animated: false)
