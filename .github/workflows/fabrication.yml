@@ -8,7 +8,7 @@ jobs:
   essais:
     if: github.ref_name == 'essais27'
     runs-on: xcode-27
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - name: Xcode 27.1 ou après
@@ -26,8 +26,14 @@ jobs:
         run: |
           TEST_RUNNER_RENDU_DIR="$GITHUB_WORKSPACE/rendu" xcodebuild test -project interne/TeamROY.xcodeproj -scheme Essais -destination "id=$SIM" CODE_SIGNING_ALLOWED=NO CLE_FIREBASE=essai > rendu/essais.txt 2>&1 && code=0 || code=$?
           grep -E "error:|nearly matches|Test Case .* (passed|failed)" rendu/essais.txt | sort -u || tail -40 rendu/essais.txt; exit $code
+      - name: Widgets
+        if: always()
+        run: |
+          TEST_RUNNER_RENDU_DIR="$GITHUB_WORKSPACE/rendu" xcodebuild test -project interne/TeamROY.xcodeproj -scheme Rendu -destination "id=$SIM" CODE_SIGNING_ALLOWED=NO > rendu/images.txt 2>&1 && code=0 || code=$?
+          grep -E "error:|RENDU|Test Case .* (passed|failed)" rendu/images.txt | sort -u || tail -40 rendu/images.txt; exit $code
       - name: Application, iPhone Duo
         if: always()
+        timeout-minutes: 20   # premier démarrage de ce simulateur très long : sans limite, il emportait les étapes suivantes (29/12/2026)
         run: |
           xcrun simctl list devices available | grep -i "duo" || true
           DUO=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next((x['udid'] for rt in sorted(d, reverse=True) if 'iOS' in rt for x in d[rt] if 'Duo' in x['name']),''))")
@@ -35,11 +41,6 @@ jobs:
           mkdir -p rendu/duo
           TEST_RUNNER_RENDU_DIR="$GITHUB_WORKSPACE/rendu/duo" xcodebuild test -project interne/TeamROY.xcodeproj -scheme Essais -destination "id=$DUO" CODE_SIGNING_ALLOWED=NO CLE_FIREBASE=essai > rendu/essais-duo.txt 2>&1 && code=0 || code=$?
           grep -E "error:|Test Case .* (passed|failed)" rendu/essais-duo.txt | sort -u || tail -40 rendu/essais-duo.txt; exit $code
-      - name: Widgets
-        if: always()
-        run: |
-          TEST_RUNNER_RENDU_DIR="$GITHUB_WORKSPACE/rendu" xcodebuild test -project interne/TeamROY.xcodeproj -scheme Rendu -destination "id=$SIM" CODE_SIGNING_ALLOWED=NO > rendu/images.txt 2>&1 && code=0 || code=$?
-          grep -E "error:|RENDU|Test Case .* (passed|failed)" rendu/images.txt | sort -u || tail -40 rendu/images.txt; exit $code
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: rendu, path: rendu, retention-days: 1 }
