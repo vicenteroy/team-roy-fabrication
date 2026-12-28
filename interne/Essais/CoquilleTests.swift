@@ -18,7 +18,9 @@ import QuickLook
     private func js(_ s: String) async throws -> Any? { try await c.page.callAsyncJavaScript(s, arguments: [:], in: nil, contentWorld: .page) }
     private func attendre(_ quoi: String, _ f: () -> Bool) async throws {
         for _ in 0..<60 { if f() { return }; try await Task.sleep(nanoseconds: 250_000_000) }
-        XCTFail(quoi)
+        let p = c.presentedViewController, f = c.fenetre
+        image("echec-\(name.filter(\.isLetter))")
+        XCTFail("\(quoi) — devant : \(p.map { String(describing: type(of: $0)) } ?? "rien") ; fenêtre : \(f == nil ? "aucune" : "sorte « \(f!.sorte) », titre « \(f!.navigationItem.title ?? "nil") », adresse \(f!.page.url?.absoluteString.prefix(40) ?? "nil"), page « \(f!.page.title ?? "nil") », charge \(f!.page.isLoading)")")
     }
     private func image(_ nom: String) {
         guard let d = ProcessInfo.processInfo.environment["RENDU_DIR"], let w = c.view.window else { return }
@@ -31,6 +33,7 @@ import QuickLook
         XCTAssertEqual(r?[0] as? Bool, true); XCTAssertEqual(r?[1] as? Bool, true); XCTAssertEqual(r?[2] as? Bool, true, "pas de service de fond : le domaine lié manque")
         XCTAssertTrue((r?[3] as? String ?? "").contains("Safari/604.1 TeamROY"))
         XCTAssertEqual((r?[4] as? NSNumber)?.doubleValue ?? 0, c.view.bounds.width, accuracy: 1); XCTAssertEqual((r?[5] as? NSNumber)?.doubleValue ?? 0, c.view.bounds.height, accuracy: 1, "la page ne va pas d'un bord à l'autre")
+        try await Task.sleep(nanoseconds: 4_000_000_000)
         let h = try await js("const d = document.createElement('div'); d.style.cssText = 'position:fixed;height:env(safe-area-inset-top)'; document.body.appendChild(d); const h = d.getBoundingClientRect().height; d.remove(); return h") as? NSNumber
         XCTAssertEqual(h?.doubleValue ?? -1, c.view.safeAreaInsets.top, accuracy: 1, "la page ne connaît pas la zone d'état")
         image("connexion")

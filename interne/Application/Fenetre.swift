@@ -7,12 +7,14 @@ final class Fenetre: UIViewController {
     var sorte = "" { didSet { boutons() } }
     private weak var garde: Garde?
     private weak var coquille: Coquille?
+    private var titre: NSKeyValueObservation?
 
     init(_ c: WKWebViewConfiguration, garde: Garde, coquille: Coquille) {
         page = WKWebView(frame: .zero, configuration: c)
         self.garde = garde; self.coquille = coquille
         super.init(nibName: nil, bundle: nil)
         page.uiDelegate = garde; page.navigationDelegate = garde
+        titre = page.observe(\.title) { [weak self] p, _ in MainActor.assumeIsolated { self?.navigationItem.title = p.title } }
     }
     required init?(coder: NSCoder) { nil }
     override func loadView() { view = page }
@@ -26,7 +28,6 @@ final class Fenetre: UIViewController {
         let q = UIBarButtonItem(primaryAction: UIAction(title: "Partager", image: UIImage(systemName: "square.and.arrow.up")) { [weak self] _ in self?.partager() })
         navigationItem.rightBarButtonItems = sorte.isEmpty || sorte == "text/html" ? [p] : [q, p]
     }
-    func nommer() { navigationItem.title = page.title }
     func fermer() { navigationController?.presentingViewController?.dismiss(animated: true) }
     func fermerSiVide() { if sorte.isEmpty || Adresse.fabriquee(page.url) && page.url?.scheme != "blob" { fermer() } }
     private func imprimer() { coquille?.imprimer(page) }
