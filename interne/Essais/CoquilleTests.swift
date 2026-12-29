@@ -76,6 +76,18 @@ import QuickLook
         image("fichier")
         c.dismiss(animated: false)
     }
+    func test7Mesures() async throws {
+        var t = ""
+        let q = "const d = document.createElement('div'); d.style.cssText = 'position:fixed;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)'; document.body.appendChild(d); const s = getComputedStyle(d), r = JSON.stringify({ l: innerWidth, h: innerHeight, ecran: [screen.width, screen.height], o: window.orientation, so: screen.orientation && screen.orientation.type, haut: s.paddingTop, droite: s.paddingRight, bas: s.paddingBottom, gauche: s.paddingLeft }); d.remove(); return r"
+        for (n, o) in [("portrait", UIInterfaceOrientationMask.portrait), ("gauche", .landscapeLeft), ("droite", .landscapeRight), ("portrait2", .portrait)] {
+            c.view.window?.windowScene?.requestGeometryUpdate(.iOS(interfaceOrientations: o)) { e in print("refus \(e)") }
+            try await Task.sleep(nanoseconds: 4_000_000_000)
+            let v = c.view!, w = v.window
+            t += "\(n) · interface \(w?.windowScene?.interfaceOrientation.rawValue ?? 0) · vue \(v.bounds) · marges \(v.safeAreaInsets) · écran \(UIScreen.main.bounds) \n   page \((try? await js(q)) as? String ?? "rien")\n"
+            image("tourne-\(n)")
+        }
+        if let d = ProcessInfo.processInfo.environment["RENDU_DIR"] { try? t.write(toFile: d + "/mesures.txt", atomically: true, encoding: .utf8) }
+    }
     func test6Notification() async throws {
         Coquille.ouvrir("demande-1")
         try await Task.sleep(nanoseconds: 300_000_000)
