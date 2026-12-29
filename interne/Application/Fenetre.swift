@@ -28,7 +28,14 @@ final class Fenetre: UIViewController {
         let q = UIBarButtonItem(primaryAction: UIAction(title: "Partager", image: UIImage(systemName: "square.and.arrow.up")) { [weak self] _ in self?.partager() })
         navigationItem.rightBarButtonItems = sorte.isEmpty || sorte == "text/html" ? [p] : [q, p]
     }
-    func fermer() { navigationController?.presentingViewController?.dismiss(animated: true) }
+    func fermer(essais: Int = 20) {
+        guard let n = navigationController else { return }
+        if essais > 0, n.isBeingPresented || n.presentingViewController == nil {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { [weak self] in self?.fermer(essais: essais - 1) }
+            return
+        }
+        n.presentingViewController?.dismiss(animated: true)
+    }
     func fermerSiVide() { if sorte.isEmpty || Adresse.fabriquee(page.url) && page.url?.scheme != "blob" { fermer() } }
     private func imprimer() { coquille?.imprimer(page) }
     private func partager() {
