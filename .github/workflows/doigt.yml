@@ -1,0 +1,48 @@
+# De vrais touchers d'iOS sur l'agenda et les heures, dans l'application, devant une base inventée (doigt/faux.js). Aucun compte, aucune donnée réelle.
+name: Doigt
+on:
+  push:
+    branches: [doigt]
+permissions:
+  contents: read
+jobs:
+  doigt:
+    runs-on: xcode-27
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        appareil: [ordinaire, duo]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Xcode 27.1 ou après
+        run: |
+          XC=$(ls -d /Applications/Xcode_27.[1-9]*.app 2>/dev/null | sort -V | tail -1); [ -n "$XC" ] || { echo "Aucun Xcode 27.1"; exit 1; }
+          sudo xcode-select -s "$XC" && xcodebuild -version; sudo systemsetup -settimezone Europe/Paris > /dev/null 2>&1 || true; date
+          SIM=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; duo='${{ matrix.appareil }}'=='duo'; print(next((x['udid'] for rt in sorted(d, reverse=True) if 'iOS' in rt for x in d[rt] if ('Duo' in x['name'] if duo else x['name'].startswith('iPhone 1') and 'Pro' not in x['name'])),''))")
+          [ -n "$SIM" ] || { echo "Pas de simulateur"; exit 1; }; echo "SIM=$SIM" >> "$GITHUB_ENV"; xcrun simctl list devices | grep "$SIM"; mkdir -p sortie; (xcrun simctl boot "$SIM" &)
+      - name: L'application, devant la page d'essai
+        run: |
+          A=interne/Application
+          sed -i '' 's#URL(string: "https://\\(hote)/" + (lien.isEmpty ? "" : "\#" + lien))!#URL(string: "http://127.0.0.1:8080/?qui=bureau")!#; s#static func maison(_ u: URL) -> Bool {#static func maison(_ u: URL) -> Bool { if u.host == "127.0.0.1" { return true };#; s#limitsNavigationsToAppBoundDomains = true#limitsNavigationsToAppBoundDomains = false#' $A/Coquille.swift
+          grep -c "127.0.0.1" $A/Coquille.swift
+          /usr/libexec/PlistBuddy -c "Delete :WKAppBoundDomains" $A/Info.plist || true
+          /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity dict" -c "Add :NSAppTransportSecurity:NSAllowsArbitraryLoads bool true" $A/Info.plist
+          xcodebuild build -project interne/TeamROY.xcodeproj -scheme TeamROY -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath build/dd CODE_SIGNING_ALLOWED=NO CLE_FIREBASE=essai > sortie/fabrication.txt 2>&1 && code=0 || code=$?
+          grep -E "error:|BUILD (SUCCEEDED|FAILED)" sortie/fabrication.txt | sort -u; exit $code
+      - name: Le doigt
+        run: |
+          set +e
+          python3 doigt/servir.py 8080 > sortie/page.txt 2>&1 &
+          python3 doigt/collecteur.py > sortie/collecteur.txt 2>&1 &
+          which xcodegen > /dev/null || brew install xcodegen > /dev/null 2>&1
+          (cd doigt && xcodegen generate --quiet); sleep 4; cat sortie/page.txt
+          APP=$(find build/dd/Build/Products -maxdepth 2 -name "*.app" -path '*iphonesimulator*' | head -1); echo "$APP"
+          xcrun simctl bootstatus "$SIM" -b > /dev/null; xcrun simctl install "$SIM" "$APP"
+          # Le clavier de l'écran, comme sur un vrai téléphone : le simulateur se croit relié à celui de l'ordinateur
+          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
+          TEST_RUNNER_RENDU_DIR="$PWD/sortie" xcodebuild test -project doigt/Doigt.xcodeproj -scheme Doigt -destination "id=$SIM" -derivedDataPath build/doigt -parallel-testing-enabled NO > sortie/essai.txt 2>&1; code=$?
+          grep -E "^CTL|error:|TEST (SUCCEEDED|FAILED)" sortie/essai.txt | awk '!v[$0]++' | head -70; exit $code
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "doigt-${{ matrix.appareil }}", path: sortie, retention-days: 2 }

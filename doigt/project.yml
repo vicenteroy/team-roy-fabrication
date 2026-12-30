@@ -1,0 +1,12 @@
+name: Doigt
+options: { bundleIdPrefix: fr.royhabitat.essai, deploymentTarget: { iOS: "17.0" } }
+targets:
+  DoigtTests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [DoigtTests.swift]
+    settings: { base: { GENERATE_INFOPLIST_FILE: YES, CODE_SIGNING_ALLOWED: NO, SWIFT_VERSION: "5.0" } }
+schemes:
+  Doigt:
+    build: { targets: { DoigtTests: [test] } }
+    test: { targets: [DoigtTests] }
