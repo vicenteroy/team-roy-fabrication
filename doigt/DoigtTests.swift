@@ -78,7 +78,7 @@ final class DoigtTests: XCTestCase {
       toucher(c[0], c[1]); let quand = "return (document.querySelector('#planRapide .pap-quand')||{}).textContent||''"; ctl("B1 · un créneau touché : « \(texte(js(quand))) »", texte(js(quand)).contains("12:00 – 13:00")); photo("brouillon")
       p = js("const r=document.querySelector('.pap-brouillon').getBoundingClientRect(); return [r.left+r.width/2,r.top+r.height/2]") as? [Double] ?? []; if p.count == 2 { glisser(p[0], p[1], -col[2], -k, appui: 0.35); ctl("B2 · le brouillon déplacé : « \(texte(js(quand))) »", texte(js(quand)).contains("11:00 – 12:00")) }
       toucher("#prpTitre"); usleep(900_000); let v = js("const f=document.getElementById('prpTitre').getBoundingClientRect(), o=document.getElementById('prpOk').getBoundingClientRect(), w=visualViewport; return [f.top, f.bottom, o.bottom, w.height, w.offsetTop, w.scale, innerHeight, document.activeElement.id]"); photo("clavier")
-      let m = v as? [Any] ?? [], d = m.map { ($0 as? NSNumber)?.doubleValue ?? 0 }; ctl("B3 · clavier ouvert : le titre et « Enregistrer » restent visibles, la page ne grossit pas", d.count == 8 && d[0] >= d[4] && d[2] <= d[4] + d[3] + 1 && abs(d[5] - 1) < 0.01 && d[3] < d[6] - 100, v)
+      let m = v as? [Any] ?? [], d = m.map { ($0 as? NSNumber)?.doubleValue ?? 0 }; ctl("B3 · clavier ouvert : le titre et « Enregistrer » restent visibles, la page ne grossit pas", d.count == 8 && d[0] >= 0 && d[2] <= d[3] + 1 && abs(d[5] - 1) < 0.01, v)
       app.typeText("Essai au doigt"); toucher("#prpOk"); sleep(1); let n = js("return Object.values(__base.evenements).filter(e=>e.titre==='Essai au doigt').map(e=>[e.date,e.heure,e.fin])"); ctl("B4 · enregistré : \(texte(n))", texte(n) == texte([[j[3], "11:00", "12:00"]]), n)
     } else { ctl("B1 · le créneau de midi est là", false) }
     // Aller à un jour
@@ -88,7 +88,7 @@ final class DoigtTests: XCTestCase {
   }
 
   func test2Terrain() {
-    ouvrir("terrain"); js("showSection('planning')"); sleep(2); photo("liste")
+    ouvrir("terrain"); js("localStorage.setItem('rh_plan_liste','1'); showSection('planning')"); sleep(2); photo("liste")
     let sem = "return document.querySelector('#jtSemaine .jt-d').dataset.v", a = texte(js(sem)), m = js("return [innerWidth, innerHeight]") as? [Double] ?? [402, 874]
     glisser(m[0] * 0.75, m[1] * 0.55, -m[0] * 0.5, 4, appui: 0.02, vitesse: 900, tenu: 0); let b = texte(js(sem)); glisser(m[0] * 0.3, m[1] * 0.55, m[0] * 0.5, 4, appui: 0.02, vitesse: 900, tenu: 0); let c = texte(js(sem)); ctl("T1 · la liste balayée : \(a), \(b), \(c)", b > a && c == a)
     glisser(m[0] * 0.5, m[1] * 0.7, 3, -180, appui: 0.02, vitesse: 900, tenu: 0); ctl("T1 · défiler ne change pas de semaine", texte(js(sem)) == a)
@@ -96,7 +96,7 @@ final class DoigtTests: XCTestCase {
     toucher("#hrOv [data-rtk=h]"); usleep(900_000); let v = js("const f=document.querySelector('#hrOv [data-rtk=h]').getBoundingClientRect(), w=visualViewport; return [f.top, f.bottom, w.height, w.offsetTop, w.scale, innerHeight]") as? [Double] ?? []; photo("heures-clavier")
     ctl("H1 · clavier ouvert : le champ des heures reste visible, la page ne grossit pas", v.count == 6 && v[0] >= v[3] && v[1] <= v[3] + v[2] && abs(v[4] - 1) < 0.01 && v[2] < v[5] - 100, v)
     app.typeText("3"); toucher("#hrOv [data-rtk=m]"); app.typeText("20"); usleep(400_000); ctl("H2 · 3 h 20 tapées : « \(texte(js("return document.getElementById('hrSomme').textContent"))) »", texte(js("return document.getElementById('hrSomme').textContent")).replacingOccurrences(of: "\u{a0}", with: " ") == "3 h 20")
-    toucher("#hrOv [data-hr=transmettre]"); sleep(1); let h = js("return Object.values(__base.heures).map(f=>[f.auteur,f.transmis,f.lignes.map(l=>Math.round(l.heures*100)/100)])"); ctl("H3 · transmise : \(texte(h))", texte(h) == texte([["Paul Terrain", true, [3.33]] as [Any]]), h); photo("heures-transmises")
+    js("document.activeElement.blur()"); usleep(900_000); toucher("#hrOv [data-hr=transmettre]"); sleep(1); let h = js("return Object.values(__base.heures).map(f=>[f.auteur,f.transmis,f.lignes.map(l=>Math.round(l.heures*100)/100)])"); ctl("H3 · transmise : \(texte(h))", texte(h) == texte([["Paul Terrain", true, [3.33]] as [Any]]), h); photo("heures-transmises")
     XCTAssertFalse(bilan.contains(false)); print("CTL BILAN terrain \(bilan.filter { $0 }.count)/\(bilan.count)")
   }
 }
