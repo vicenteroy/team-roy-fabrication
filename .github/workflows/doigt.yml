@@ -24,7 +24,8 @@ jobs:
       - name: L'application, devant la page d'essai
         run: |
           A=interne/Application
-          sed -i '' 's#URL(string: "https://\\(hote)/" + (lien.isEmpty ? "" : "\#" + lien))!#URL(string: "http://127.0.0.1:8080/?qui=bureau")!#; s#static func maison(_ u: URL) -> Bool {#static func maison(_ u: URL) -> Bool { if u.host == "127.0.0.1" { return true };#; s#limitsNavigationsToAppBoundDomains = true#limitsNavigationsToAppBoundDomains = false#' $A/Coquille.swift
+          # L'application entière, seule l'adresse de sa page change
+          sed -i '' 's#static let hote = "app.roy-habitat.fr"#static let hote = "127.0.0.1"#; s#limitsNavigationsToAppBoundDomains = true#limitsNavigationsToAppBoundDomains = false#; s#^    static func accueil(.*#    static func accueil(_ lien: String = "") -> URL { URL(string: "http://127.0.0.1:8080/?qui=bureau")! }#' $A/Coquille.swift
           grep -c "127.0.0.1" $A/Coquille.swift
           /usr/libexec/PlistBuddy -c "Delete :WKAppBoundDomains" $A/Info.plist || true
           /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity dict" -c "Add :NSAppTransportSecurity:NSAllowsArbitraryLoads bool true" $A/Info.plist
