@@ -37,6 +37,17 @@ import WidgetKit
         r.scale = 3
         return r.uiImage
     }
+    static var premierJanvier: Entree {
+        let jour = "2027-01-01", debut = Jour.calendrier.date(from: DateComponents(year: 2027, month: 1, day: 1, hour: 8))!
+        var s = Exemple.site(jour), e = Exemple.entreprise(jour)
+        s.visites[29] = 14; s.visitesParJour[61] = 14; s.visitesParMois[11] = 14
+        s.demandesParJour[61] = 0; s.demandesParMois[11] = 0
+        s.vuesParJour[61] = 0; s.vuesParMois[11] = 0; s.clicsParMois[11] = 0
+        e.mois[11].facture = 0; e.mois[11].signe = 0; e.mois[11].signatures = 0
+        e.cumul = [0]; e.moisAvant = 0
+        e.factureParJour[61] = 0; e.signeParJour[61] = 0; e.signaturesParJour[61] = 0
+        return Entree(date: debut, chiffres: Chiffres(site: s, entreprise: e), luLe: debut, echec: nil)
+    }
     func testWidgets() throws {
         Police.enregistrer(depuis: Bundle(for: RenduTests.self))
         XCTAssertNotNil(UIFont(name: "Sora-ExtraBold", size: 12), "Sora n'est pas chargée")
@@ -64,6 +75,16 @@ import WidgetKit
             try i.write(to: Self.dossier.appendingPathComponent("verrou-\(m.rawValue)-\(p.rawValue).png")); n += 1
         } }
         try XCTUnwrap(verrou(.visites, .jour, Entree(date: Date(), echec: .deconnecte))?.pngData()).write(to: Self.dossier.appendingPathComponent("verrou-deconnecte.png")); n += 1
+        let un = Self.premierJanvier
+        for (g, f) in [(Genre.visitesEtCA, WidgetFamily.systemMedium), (.caDuMois, .systemSmall), (.signatures, .systemSmall), (.signatures, .systemMedium), (.pilotage, .systemLarge), (.siteEtFacture, .systemLarge)] {
+            for sombre in [false, true] {
+                let i = try XCTUnwrap(image(g, un, f, sombre: sombre)?.pngData(), "1er janvier, \(g) \(f)")
+                try i.write(to: Self.dossier.appendingPathComponent("1janvier-\(g.rawValue)-\(f)-\(sombre ? "sombre" : "clair").png")); n += 1
+            }
+        }
+        for m in [Mesure.visites, .facture, .signe, .google] {
+            try XCTUnwrap(verrou(m, .mois, un)?.pngData()).write(to: Self.dossier.appendingPathComponent("1janvier-verrou-\(m.rawValue).png")); n += 1
+        }
         print("RENDU \(n) images")
     }
 }

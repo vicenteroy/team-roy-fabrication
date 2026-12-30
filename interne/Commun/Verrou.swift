@@ -107,9 +107,9 @@ extension Bloc {
             barres = jours[max(0, fin - 14)..<max(0, fin)].enumerated().map { Barrette(v: $0.element, pale: $0.offset < 7) }
         case .mois:
             let v = total(n - rang..<n), dAvant = Jour.longueur(Jour.mois(s.jour, -1)), duree = Jour.longueur(String(s.jour.prefix(7)))
-            let finis = rang - 1, debutAvant = n - rang - dAvant
+            let debutAvant = n - rang - dAvant
             titre = m.nom; chiffre = compte(v)
-            note = finis > 0 ? avec(Ecrire.mois(s.jour), total(n - rang..<n - 1), total(debutAvant..<debutAvant + min(finis, dAvant))) : Ecrire.mois(s.jour)
+            note = Ecrire.ecartDuMois(jours, s.jour, retard: m == .google).map { Ecrire.mois(s.jour) + ", " + $0 } ?? Ecrire.mois(s.jour)
             let comptes = m == .google ? rang - 1 : rang
             barres = (0..<duree).map { j in
                 if j < comptes { return Barrette(v: jours[max(0, n - rang + j)]) }

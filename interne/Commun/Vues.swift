@@ -314,26 +314,25 @@ struct VuePilotage: View {
 struct VueSiteEtFacture: View {
     let s: Site, e: Entreprise
     private struct Ligne: Identifiable {
-        let id: String, v: [Double?], couleur: Color, euros: Bool
-        func valeur(_ recul: Int) -> Double { let i = v.count - 1 - recul; return i >= 0 ? v[i] ?? 0 : 0 }
+        let id: String, v: [Double?], jours: [Double], couleur: Color, euros: Bool
     }
     private var lignes: [Ligne] {
-        [Ligne(id: "Vues Google", v: s.vuesParMois, couleur: Teinte.google, euros: false),
-         Ligne(id: "Visites", v: s.visitesParMois, couleur: Teinte.visites, euros: false),
-         Ligne(id: "Demandes", v: s.demandesParMois, couleur: Teinte.demandes, euros: false),
-         Ligne(id: "Signé", v: e.mois.map(\.signe), couleur: Teinte.signe, euros: true),
-         Ligne(id: "Facturé", v: e.mois.map(\.facture), couleur: Teinte.ca, euros: true)]
+        [Ligne(id: "Vues Google", v: s.vuesParMois, jours: s.vuesParJour, couleur: Teinte.google, euros: false),
+         Ligne(id: "Visites", v: s.visitesParMois, jours: s.visitesParJour, couleur: Teinte.visites, euros: false),
+         Ligne(id: "Demandes", v: s.demandesParMois, jours: s.demandesParJour, couleur: Teinte.demandes, euros: false),
+         Ligne(id: "Signé", v: e.mois.map(\.signe), jours: e.signeParJour, couleur: Teinte.signe, euros: true),
+         Ligne(id: "Facturé", v: e.mois.map(\.facture), jours: e.factureParJour, couleur: Teinte.ca, euros: true)]
     }
     var body: some View {
         VStack(spacing: 0) {
             HStack {
                 Text(Ecrire.moisTitre(e.jour)).font(Police.chiffre(18)).kerning(-0.5).foregroundStyle(Teinte.encre)
                 Spacer()
-                Libelle("sur " + Ecrire.mois(Jour.mois(e.jour, -1)))
+                if e.jour.suffix(2) != "01" { Libelle("sur " + Ecrire.mois(Jour.mois(e.jour, -1)) + ", à date") }
             }
             .frame(height: 26)
             ForEach(lignes) { l in
-                let v = l.valeur(0), avant = l.valeur(1)
+                let v: Double = (l.v.last ?? 0) ?? 0
                 if l.id != lignes[0].id { Rectangle().fill(Teinte.filet).frame(height: 1) }
                 HStack(spacing: 10) {
                     VStack(alignment: .leading, spacing: 4) {
@@ -342,7 +341,7 @@ struct VueSiteEtFacture: View {
                     }
                     .frame(width: 100, alignment: .leading)
                     Barres(valeurs: l.v, couleur: l.couleur, vide: 0.28).padding(.vertical, 11)
-                    Group { if let x = Ecrire.ecart(v, avant) { Ecart(texte: x) } }.frame(width: 58, alignment: .trailing)
+                    Group { if let x = Ecrire.ecartDuMois(l.jours, e.jour, retard: l.id == "Vues Google") { Ecart(texte: x) } }.frame(width: 58, alignment: .trailing)
                 }
                 .frame(maxHeight: .infinity)
             }

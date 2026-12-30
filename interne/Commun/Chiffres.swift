@@ -250,6 +250,14 @@ enum Ecrire {
         let p = ((v / avant - 1) * 100).rounded()
         return (p > 0 ? "+" : p < 0 ? "−" : "") + nombre(abs(p)) + nb + "%"
     }
+    static func ecartDuMois(_ jours: [Double], _ jour: String, retard: Bool = false) -> String? {
+        let n = jours.count, rang = Int(jour.prefix(10).suffix(2)) ?? 1, dAvant = Jour.longueur(Jour.mois(jour, -1)), debut = n - rang - dAvant
+        guard debut >= 0 else { return nil }
+        var finis = rang - 1
+        while retard, finis > 0, jours[n - rang + finis - 1] == 0 { finis -= 1 }
+        guard finis > 0 else { return nil }
+        return ecart(jours[(n - rang)..<(n - rang + finis)].reduce(0, +), jours[debut..<(debut + min(finis, dAvant))].reduce(0, +))
+    }
     static func pluriel(_ n: Int, _ mot: String) -> String { nombre(Double(n)) + nb + mot + (n > 1 && !mot.hasSuffix("s") ? "s" : "") }
 
     static let moisLongs = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
