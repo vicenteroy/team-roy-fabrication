@@ -1,5 +1,5 @@
 # Sert l'application en ligne devant une base inventée. servir.py <port> [page.html] ; sans page : celle de app.roy-habitat.fr.
-import re, sys, os, urllib.request
+import json, re, sys, os, urllib.request
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 ICI, LIGNE = os.path.dirname(os.path.abspath(__file__)), 'https://app.roy-habitat.fr'
 def lire(u): return urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'essai-doigt'}), timeout=60)
@@ -10,6 +10,9 @@ def preparer(h):
     d = h.index('import { initializeApp'); i, j = h.rindex('<script', 0, d), h.index('</script>', d) + 9
     h = h[:i] + '<script src="/faux.js"></script><script src="/temoin.js"></script>' + h[j:]
     assert a == 1 and 'import { initializeApp' not in h, 'la page a changé de forme'
+    # Une correction à éprouver avant sa mise en ligne : quelques lignes à remplacer, jamais la page.
+    c = os.path.join(ICI, 'correctif.json')
+    for x, y in (json.load(open(c, encoding='utf-8')) if os.path.exists(c) else []): n = h.count(x); h = h.replace(x, y) if n == 1 else h; print('correctif', 'posé' if n == 1 else 'NON posé (%d)' % n, flush=True)
     return h
 HTML = preparer(page).encode()
 class H(BaseHTTPRequestHandler):

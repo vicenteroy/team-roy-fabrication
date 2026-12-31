@@ -82,7 +82,7 @@ final class DoigtTests: XCTestCase {
       app.typeText("Essai au doigt"); toucher("#prpOk"); sleep(1); let n = js("return Object.values(__base.evenements).filter(e=>e.titre==='Essai au doigt').map(e=>[e.date,e.heure,e.fin])"); ctl("B4 · enregistré : \(texte(n))", texte(n) == texte([[j[3], "11:00", "12:00"]]), n)
     } else { ctl("B1 · le créneau de midi est là", false) }
     // Aller à un jour
-    neuf(); toucher("#planLabel"); photo("mois"); ctl("M1 · le nom du mois ouvre un calendrier", (js("return !!document.querySelector('#agVue.on')") as? Bool) == true); toucher("#agVue [data-ag=mois][data-v=\"1\"]")
+    neuf(); _ = js("document.querySelectorAll('.toast,.toast *').forEach(e=>{ if(/×|✕/.test(e.textContent)||e.matches('button')) e.click(); }); return 1"); usleep(900_000); toucher("#planLabel"); photo("mois"); ctl("M1 · le nom du mois ouvre un calendrier", (js("return !!document.querySelector('#agVue.on')") as? Bool) == true); toucher("#agVue [data-ag=mois][data-v=\"1\"]")
     let jr = js("const b=[...document.querySelectorAll('#agVue .ag-g button:not(.x)')][13], r=b.getBoundingClientRect(); return [b.dataset.v, r.left+r.width/2, r.top+r.height/2]") as? [Any] ?? []; if jr.count == 3 { toucher((jr[1] as! NSNumber).doubleValue, (jr[2] as! NSNumber).doubleValue); let l = jours(); ctl("M1 · le \(jr[0]) : semaine du \(l.first ?? "")", l.contains(jr[0] as! String), l) }
     XCTAssertFalse(bilan.contains(false)); print("CTL BILAN agenda \(bilan.filter { $0 }.count)/\(bilan.count)")
   }
