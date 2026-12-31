@@ -1,0 +1,24 @@
+# Comment iOS dessine les champs de date et d'heure (31/12/2026) : seul l'iPhone le montre, WebKit sur Linux ne le fait pas. Une page inventée, rien d'autre.
+name: Champs de date
+on:
+  push:
+    branches: [mesure]
+permissions:
+  contents: read
+jobs:
+  champs:
+    runs-on: xcode-27
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Safari, sur le Duo
+        run: |
+          XC=$(ls -d /Applications/Xcode_27.[1-9]*.app 2>/dev/null | sort -V | tail -1); sudo xcode-select -s "$XC"; mkdir -p sortie
+          SIM=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next((x['udid'] for rt in sorted(d, reverse=True) if 'iOS' in rt for x in d[rt] if 'Duo' in x['name']),''))")
+          [ -n "$SIM" ] || SIM=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for rt in sorted(d, reverse=True) if 'iOS' in rt for x in d[rt] if x['name'].startswith('iPhone 1')))")
+          python3 champs/servir.py & xcrun simctl boot "$SIM" || true; xcrun simctl bootstatus "$SIM" -b > /dev/null; sleep 20
+          for i in 1 2 3 4 5 6; do xcrun simctl openurl "$SIM" http://127.0.0.1:8081/ || true; for k in 1 2 3 4 5 6; do sleep 5; [ -s sortie/mesures.txt ] && break 2; done; done
+          sleep 3; xcrun simctl io "$SIM" screenshot sortie/ecran.png || true; cat sortie/mesures.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: champs, path: sortie, retention-days: 1 }

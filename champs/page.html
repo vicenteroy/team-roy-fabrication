@@ -1,0 +1,11 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Champs de date</title>
+<style>*{margin:0;padding:0;box-sizing:border-box}body{font:16px sans-serif;padding:60px 16px}.c{width:290px;margin:0 0 6px;background:#f4f2ef}.c input{height:48px;font:600 15px sans-serif;border:1px solid #999;border-radius:8px;background:#fff}
+.a input{width:100%;min-width:0;padding:0 12px}.b input{width:100%;min-width:0;max-width:100%;padding:0 12px}.d input{width:100%;min-width:0;padding:0 12px;box-sizing:border-box!important}
+.e input{box-sizing:content-box;width:calc(100% - 26px);min-width:0;padding:0 12px}.f input{-webkit-appearance:none;appearance:none;width:100%;min-width:0;padding:0 12px}.g input{width:100%;min-width:0;padding:0;border:0}
+.h input{width:100%;padding:0 12px}.i{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.i input{width:100%;min-width:0;padding:0 12px}.j{display:flex;flex-direction:column}.j input{width:100%;min-width:0;padding:0 12px}
+.k input{display:block;width:100%;min-width:0;padding:0 12px;-webkit-appearance:textfield}.l input{width:100%;min-width:0;padding:0 12px;height:auto;min-height:48px}</style></head><body><pre id="r" style="font:11px monospace;white-space:pre-wrap"></pre>
+<script>
+const R=[]; for(const v of 'abdefghijkl') for(const t of ['date','time','text']) { const c=document.createElement('div'); c.className='c '+v; c.innerHTML='<input type="'+t+'" value="'+(t==='date'?'2026-12-31':t==='time'?'09:30':'texte')+'">'; if(v==='i') c.innerHTML+=c.innerHTML; document.body.appendChild(c);
+ const e=c.firstChild,s=getComputedStyle(e),r=e.getBoundingClientRect(),p=c.getBoundingClientRect(); R.push([v,t,'large',Math.round(r.width),'case',v==='i'?140:290,'depasse',c.scrollWidth-c.clientWidth,s.boxSizing,s.width,'min',s.minWidth,'app',s.webkitAppearance||s.appearance,'h',Math.round(r.height),'pad',s.paddingLeft].join(' ')); }
+document.getElementById('r').textContent=innerWidth+' '+navigator.userAgent+'\n'+R.join('\n'); fetch('/r',{method:'POST',body:document.getElementById('r').textContent});
+</script></body></html>
