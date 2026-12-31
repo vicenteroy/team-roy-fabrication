@@ -14,5 +14,9 @@
 [
 "  function grandes() {\n    var h = innerHeight - (mode === 'debout' ? 80 : 0);\n    return racines().map(function (x) { return { f: x.f, c: x.f.matches('.fiche-panel') ? null : carte(x) }; }).filter(function (x) { return x.c && x.c.getBoundingClientRect().height >= .62 * h; });",
 "  function grandes() {\n    var h = hauteur() - (mode === 'debout' ? 80 : 0);\n    return racines().map(function (x) { return { f: x.f, c: x.f.matches('.fiche-panel') ? null : carte(x) }; }).filter(function (x) { return x.c && x.c.getBoundingClientRect().height >= .62 * h; });"
+],
+[
+"<style id=\"rh-agenda-tactile\">\n#section-planning .plan-event{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}\n.ag-f{position:fixed;z-index:9990;box-sizing:border-box;margin:0;padding:5px 7px;overflow:hidden;border-radius:9px;color:#fff;pointer-events:none;box-shadow:0 16px 34px -10px rgba(20,24,31,.55);font:700 13px/1.25 'Manrope',var(--font);transition:left .09s ease-out,top .06s linear,height .06s linear,width .09s ease-out}",
+"<style id=\"rh-agenda-tactile\">\n#section-planning :is(.plan-event,.plan-tl-v2){-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}\n.ag-f{position:fixed;z-index:9990;box-sizing:border-box;margin:0;padding:5px 7px;overflow:hidden;border-radius:9px;color:#fff;pointer-events:none;box-shadow:0 16px 34px -10px rgba(20,24,31,.55);font:700 13px/1.25 'Manrope',var(--font);transition:left .09s ease-out,top .06s linear,height .06s linear,width .09s ease-out}"
 ]
 ]
