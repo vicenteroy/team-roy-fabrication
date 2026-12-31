@@ -14,8 +14,9 @@ def J(js, attente=25):
         time.sleep(.15)
     return 'SANS RÉPONSE'
 def ouvrir(q):
-    subprocess.run(['xcrun', 'simctl', 'openurl', SIM, 'http://127.0.0.1:8080/?qui=' + q])
-    for _ in range(40):
+    # Machine lente : le premier essai se perdait, et la page n'était jamais redemandée.
+    for k in range(60):
+        if k % 15 == 0: subprocess.run(['xcrun', 'simctl', 'openurl', SIM, 'http://127.0.0.1:8080/?qui=%s&k=%d' % (q, k)])
         time.sleep(3)
         r = J("return typeof currentUser!=='undefined'&&currentUser&&currentUser.id&&typeof rhTravailNouveau==='function'&&document.querySelector('.section.active')?1:0", 6)
         if r == 1: return True
@@ -33,7 +34,7 @@ FENETRES = {'bureau': [('dépannage à planifier', "showSection('interventions')
 CORRECTIONS = {'en ligne': ''}
 L = []
 def dit(x): L.append(x); print(x, flush=True); open('sortie/tour.txt', 'w').write('\n'.join(L))
-if not ouvrir('bureau'): dit('PAGE NON OUVERTE'); subprocess.run(['xcrun', 'simctl', 'io', SIM, 'screenshot', 'sortie/tour.png']); sys.exit(1)
+if not ouvrir('bureau'): dit('PAGE NON OUVERTE'); subprocess.run(['xcrun', 'simctl', 'io', SIM, 'screenshot', '--display=1', 'sortie/tour.png']); sys.exit(1)
 dit('écran ' + str(J("return innerWidth+' × '+innerHeight+' '+document.documentElement.className+' · '+navigator.userAgent.slice(0,90)"))); dit('données ' + str(J(DONNEES)))
 for n, avant, geste, fin in FENETRES['bureau']:
     if avant: J(avant + ';return 1'); time.sleep(1.6)
@@ -43,5 +44,5 @@ for n, avant, geste, fin in FENETRES['bureau']:
         J("let s=document.getElementById('corr')||document.head.appendChild(Object.assign(document.createElement('style'),{id:'corr'})); s.textContent=" + json.dumps(css) + ";return 1"); time.sleep(.5)
         m = J(MESURE); dit('   étiquette ' + str(J("const t=[...document.querySelectorAll('.fu-ty')].filter(e=>e.offsetWidth).pop(); return t?t.textContent+' '+Math.round(t.getBoundingClientRect().height)+' px':'aucune'")) + ' · dates ' + str(J("return [...document.querySelectorAll('input[type=date],input[type=time]')].filter(e=>e.offsetWidth&&getComputedStyle(e).opacity!=='0').slice(0,3).map(e=>[e.type,Math.round(e.getBoundingClientRect().width),Math.round(e.getBoundingClientRect().height),getComputedStyle(e).textAlign,getComputedStyle(e,'::-webkit-date-and-time-value').textAlign].join(' '))"))); dit('%s · %s : %s' % (n, c, m if m else 'rien ne déborde'))
         if c[0] in 'eCE':
-            J("const f=[...document.querySelectorAll('input[type=date],input[type=time]')].find(e=>e.offsetWidth&&getComputedStyle(e).opacity!=='0'); f&&f.scrollIntoView({block:'center'});return 1"); time.sleep(.8); print('photo', subprocess.run(['xcrun', 'simctl', 'io', SIM, 'screenshot', 'sortie/fenetre-%d.png' % len(L)], capture_output=True, text=True).stderr[-160:].replace(chr(10), ' '), flush=True)
+            J("const f=[...document.querySelectorAll('input[type=date],input[type=time]')].find(e=>e.offsetWidth&&getComputedStyle(e).opacity!=='0'); f&&f.scrollIntoView({block:'center'});return 1"); time.sleep(.8); print('photo', subprocess.run(['xcrun', 'simctl', 'io', SIM, 'screenshot', '--display=1', 'sortie/fenetre-%d.png' % len(L)], capture_output=True, text=True).stderr[-160:].replace(chr(10), ' '), flush=True)
     J("document.getElementById('corr').textContent='';return 1"); J('try{' + fin + '}catch(e){};return 1'); time.sleep(.9)
