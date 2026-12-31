@@ -15,4 +15,4 @@ class H(BaseHTTPRequestHandler):
         with verrou:
             if self.path == '/donner': ordre.update(n=ordre['n'] + 1, c=t); return self.rendre({'n': ordre['n']})
             etat.clear(); etat.update(json.loads(t)); self.rendre({})
-ThreadingHTTPServer(('127.0.0.1', 8899), H).serve_forever()
+ThreadingHTTPServer.request_queue_size = 128; ThreadingHTTPServer(('127.0.0.1', 8899), H).serve_forever()

@@ -1,9 +1,13 @@
 # Le tour des fenêtres de l'application sur un iPhone simulé : ce qui déborde, avant et après chaque correction. Base inventée (doigt/faux.js).
 import json, time, urllib.request, subprocess, sys
 SIM, S = sys.argv[1], 'http://127.0.0.1:8899'
-def appel(p, d=None): return json.loads(urllib.request.urlopen(urllib.request.Request(S + p, data=d.encode() if d is not None else None), timeout=20).read() or b'{}')
+def appel(p, d=None):
+    for k in range(20):
+        try: return json.loads(urllib.request.urlopen(urllib.request.Request(S + p, data=d.encode() if d is not None else None), timeout=8).read() or b'{}')
+        except Exception as e: print('…', p, str(e)[:60], flush=True); time.sleep(2)
+    return {}
 def J(js, attente=25):
-    n = appel('/donner', js)['n']; t = time.time()
+    n = appel('/donner', js).get('n'); t = time.time()
     while time.time() - t < attente:
         e = appel('/etat')
         if e.get('faite') == n: return e.get('rendu')
