@@ -41,7 +41,7 @@ final class DoigtTests: XCTestCase {
     planNavigate(0); const j=planJoursAffiches().map(d=>_planISO(d)), P=[['essai1',1,'10:00','11:30'],['essai2',2,'14:00','15:00'],['essai3',3,'09:00','10:30']];
     for (const [i,k,h,f] of P) { const d=Object.assign({}, __base.evenements[i] || {}, {date:j[k],heure:h,fin:f}); await RHFirebase.setDoc({c:'evenements',id:i}, d); }
     await new Promise(f=>setTimeout(f,250)); renderPlanning(); planPlanningPret(); await new Promise(f=>setTimeout(f,150));
-    const c=document.querySelector('.plan-tl-v2-body'); c.scrollTop=7*document.querySelector('.plan-cell').getBoundingClientRect().height*2
+    const c=document.querySelector('.plan-tl-v2-body'); c.scrollTop=7*document.querySelector('.plan-cell').getBoundingClientRect().height*2; window._planLu=true; window._planDefilement=c.scrollTop
     """); usleep(600_000)
   }
 
